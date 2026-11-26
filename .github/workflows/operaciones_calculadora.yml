@@ -1,0 +1,33 @@
+name: Operaciones sobre calculadora
+
+on:
+  push:
+
+jobs:
+  operaciones_sobre_calculadora:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v5
+        
+      - name: Compilar
+        run: javac -d out src/*.java
+        
+      - name: Ejecutar tests desde la carpeta de salida
+        run: java -ea -cp out CalculadoraTest
+        
+      - name: Crear jar si los tests han sido superados
+        if: success()
+        run: jar --create --file out/Calculadora.jar --main-class Main -C out .
+        
+      - name: Ejecutar jar
+        run: java -jar out/Calculadora.jar
+        
+      - name: Subir el jar como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: Calculadora.jar
+          path: out/Calculadora.jar
+    
+  
